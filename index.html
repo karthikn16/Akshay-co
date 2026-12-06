@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akshay & Co. Metal Scrap Trading</title>
+<meta name="description" content="Akshay & Co. buys and trades iron, steel, aluminium, copper, brass and mixed metal scrap in Thoothukudi, Tamil Nadu. Build an enquiry slip and send it in a minute.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;700&display=swap">
+<style>
+/* Layout: a steel tread-plate ground. The hero is a weighbridge-style enquiry slip the visitor fills in.
+   Left aligned, wide gutters, one amber accent on near-black mill scale, bone paper for the slip. */
+:root{
+  --ground:#12110f;      /* mill scale */
+  --plate:#1a1816;       /* raised panel */
+  --plate-2:#24211e;     /* hover / selected panel */
+  --line:#37322d;        /* hairlines */
+  --steel:#a3abae;       /* secondary text */
+  --bone:#efe9da;        /* primary text */
+  --amber:#f2a516;       /* molten metal */
+  --amber-deep:#b9740a;
+  --copper:#d0683a;
+  --paper:#e9e1cc;       /* slip paper */
+  --ink:#1c1a16;         /* slip ink */
+  --stamp:#b3361d;
+  --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --body:"Hanken Grotesk","Noto Sans Tamil",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"IBM Plex Mono","Noto Sans Tamil",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--ground);color:var(--bone);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--ground)}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:2px}
+.wrap{width:100%;max-width:1240px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(56px,8vw,112px)}
+.band.raised{background:var(--plate);border-block:1px solid var(--line)}
+.display{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.95;letter-spacing:.005em;margin:0;text-wrap:balance}
+h2.display{font-size:clamp(2.3rem,5vw,3.9rem)}
+h3{margin:0}
+p{margin:0}
+.lede{color:var(--steel);max-width:58ch;font-size:1.05rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--amber);color:#1a1307;border:0;border-radius:2px;padding:.85rem 1.3rem;font-weight:700;font-size:.98rem;cursor:pointer;text-decoration:none;transition:background .15s,transform .15s}
+.btn:hover{background:#ffbd3d}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--bone);box-shadow:inset 0 0 0 1.5px var(--steel)}
+.btn.ghost:hover{background:var(--plate-2);box-shadow:inset 0 0 0 1.5px var(--bone)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+html[lang=ta] body{line-height:1.8}
+html[lang=ta] .display{font-family:var(--body);text-transform:none;font-weight:700;line-height:1.25;letter-spacing:0}
+
+/* header */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--ground);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:1.4rem;min-height:68px}
+.brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;margin-right:auto;min-width:0}
+.brand img{width:52px;height:auto;mix-blend-mode:lighten;flex:none}
+.brand b{font-family:var(--display);font-weight:800;font-size:1.55rem;line-height:1;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.brand small{display:block;font-size:.72rem;color:var(--steel);letter-spacing:.03em;line-height:1.3;white-space:nowrap}
+.links{display:flex;gap:1.5rem;font-size:.93rem}
+.links a{text-decoration:none;color:var(--steel);padding:.3rem 0;border-bottom:2px solid transparent}
+.links a:hover{color:var(--bone);border-bottom-color:var(--amber)}
+.lang{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.lang button{background:none;border:0;padding:.38rem .7rem;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--steel)}
+.lang button[aria-pressed=true]{background:var(--bone);color:var(--ink)}
+.nav .btn{padding:.6rem 1rem;font-size:.9rem}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding-block:clamp(40px,6vw,84px) clamp(56px,7vw,104px);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(60% 70% at 78% 30%,rgba(242,165,22,.22),transparent 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23fff' fill-opacity='.05'%3E%3Crect x='3' y='12' width='24' height='7' rx='3.5' transform='rotate(45 15 15.5)'/%3E%3Crect x='35' y='12' width='24' height='7' rx='3.5' transform='rotate(-45 47 15.5)'/%3E%3Crect x='3' y='44' width='24' height='7' rx='3.5' transform='rotate(-45 15 47.5)'/%3E%3Crect x='35' y='44' width='24' height='7' rx='3.5' transform='rotate(45 47 47.5)'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image:linear-gradient(180deg,#000 40%,transparent);mask-image:linear-gradient(180deg,#000 40%,transparent)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,80px);align-items:center}
+.hero h1{font-size:clamp(2.7rem,5.6vw,5.2rem);overflow-wrap:break-word}
+html[lang=ta] .hero h1{font-size:clamp(2.1rem,4.6vw,3.6rem)}
+.hero .lede{margin-top:1.4rem;font-size:1.12rem;color:#c3c9cb}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.where{margin-top:2.4rem;display:flex;align-items:center;gap:.8rem;color:var(--steel);font-size:.92rem}
+.where::before{content:"";width:34px;height:2px;background:var(--amber)}
+
+/* the slip */
+.slip-wrap{justify-self:center;width:100%;max-width:440px;filter:drop-shadow(0 26px 28px rgba(0,0,0,.6));transform:rotate(1.4deg);animation:print .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes print{from{transform:translateY(-26px) rotate(0deg);clip-path:inset(0 0 100% 0)}to{transform:rotate(1.4deg);clip-path:inset(0 0 0 0)}}
+.slip{position:relative;background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:.84rem;line-height:1.5;padding:30px 22px 26px;
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.025) 0 1px,transparent 1px 3px);
+  -webkit-mask:radial-gradient(circle at 9px 0,transparent 6px,#000 6.5px) top/18px 50% repeat-x,radial-gradient(circle at 9px 100%,transparent 6px,#000 6.5px) bottom/18px 50% repeat-x;
+  mask:radial-gradient(circle at 9px 0,transparent 6px,#000 6.5px) top/18px 50% repeat-x,radial-gradient(circle at 9px 100%,transparent 6px,#000 6.5px) bottom/18px 50% repeat-x}
+.slip-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;border-bottom:2px solid var(--ink);padding-bottom:.8rem}
+.slip-head h2{font-family:var(--display);font-weight:900;font-size:1.75rem;line-height:1;text-transform:uppercase;margin:0;letter-spacing:.02em}
+.slip-head p{font-size:.74rem;margin-top:.3rem;opacity:.75}
+.slip-no{text-align:right;font-size:.74rem;white-space:nowrap}
+.slip-no b{display:block;font-size:.9rem}
+.slip-cols{display:grid;grid-template-columns:1fr 92px 26px;gap:.6rem;font-size:.7rem;margin-top:.9rem;opacity:.7}
+.slip-cols span:nth-child(2){text-align:right}
+.slip-lines{list-style:none;padding:0;margin:.3rem 0 0;display:grid;gap:.1rem}
+.row{display:grid;grid-template-columns:1fr 92px 26px;gap:.6rem;align-items:center}
+.slip select,.slip input{background:transparent;border:0;border-bottom:1px dashed rgba(28,26,22,.55);border-radius:0;padding:.45rem .1rem;font-family:var(--mono);font-size:.88rem;color:var(--ink);width:100%;min-width:0}
+.slip select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 4px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:20px;cursor:pointer}
+.slip select option{color:#1c1a16;background:#fff}
+.slip input[type=number]{text-align:right;-moz-appearance:textfield}
+.slip input::-webkit-outer-spin-button,.slip input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.slip select:focus-visible,.slip input:focus-visible{outline:2px solid var(--ink);outline-offset:1px;background:rgba(242,165,22,.18)}
+.rm{background:none;border:0;cursor:pointer;font-size:1.15rem;line-height:1;padding:.2rem;opacity:.55;color:var(--ink)}
+.rm:hover{opacity:1;color:var(--stamp)}
+.slip-tools{display:flex;justify-content:space-between;margin-top:.7rem}
+.link-btn{background:none;border:0;padding:.2rem 0;cursor:pointer;font-family:var(--mono);font-size:.8rem;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.link-btn:hover{color:var(--stamp)}
+.slip-total{margin-top:1rem;border-top:2px solid var(--ink);padding-top:.8rem;display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.slip-total small{display:block;font-size:.7rem;opacity:.7}
+.slip-total strong{font-size:1.75rem;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.slip-total .lot{font-size:.78rem;border:1.5px solid var(--ink);padding:.15rem .5rem;white-space:nowrap}
+.slip .btn{width:100%;margin-top:1.1rem;background:var(--ink);color:var(--paper);border-radius:0;font-family:var(--body)}
+.slip .btn:hover{background:#3a362c}
+.barcode{height:30px;margin-top:1rem;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px,var(--ink) 13px 14px,transparent 14px 17px);opacity:.8}
+.sample-note{font-size:.72rem;opacity:.75;margin-top:.5rem}
+.stamp{position:absolute;right:124px;top:322px;border:3px solid var(--stamp);color:var(--stamp);font-family:var(--display);font-weight:900;font-size:1.6rem;letter-spacing:.08em;padding:0 .5rem;line-height:1.15;transform:rotate(-13deg);opacity:.85;pointer-events:none;text-transform:uppercase;mix-blend-mode:multiply}
+.stamp[hidden]{display:none}
+
+/* what we take */
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem 4rem;align-items:end;margin-bottom:clamp(28px,4vw,52px)}
+.sec-head .lede{justify-self:start}
+.take{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;aspect-ratio:1/1;background:var(--plate);border:1px solid var(--line);border-radius:3px;cursor:pointer;text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;transition:background .15s,border-color .15s}
+.tile:hover{background:var(--plate-2)}
+.tile .no{font-family:var(--mono);font-size:.74rem;color:var(--steel)}
+.tile .sym{font-family:var(--display);font-weight:900;font-size:clamp(2.2rem,4.6vw,3.6rem);line-height:.9}
+.tile .nm{font-size:.82rem;line-height:1.25;color:var(--steel)}
+.tile[aria-selected=true]{background:var(--amber);border-color:var(--amber);color:#1a1307}
+.tile[aria-selected=true] .no,.tile[aria-selected=true] .nm{color:#3b2a08}
+.detail{background:var(--plate);border:1px solid var(--line);border-radius:3px;padding:clamp(20px,3vw,34px);min-height:100%}
+.detail h3{font-family:var(--display);font-weight:800;font-size:2.4rem;text-transform:uppercase;line-height:1}
+html[lang=ta] .detail h3{font-family:var(--body);text-transform:none;font-size:1.9rem}
+.detail .blurb{color:var(--steel);margin-top:.5rem}
+.detail h4{margin:1.4rem 0 .5rem;font-size:.95rem;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;padding:0;margin:0}
+.chips li{border:1px solid var(--line);background:var(--ground);border-radius:2px;padding:.2rem .65rem;font-size:.9rem}
+.prep{margin:0;padding-left:1.15rem;display:grid;gap:.3rem;color:#cfd3d4}
+.prep li::marker{color:var(--amber)}
+.test{margin-top:1.4rem;padding:.8rem 1rem;background:var(--ground);border-left:3px solid var(--amber);color:#d6d9d9;font-size:.96rem}
+.detail .btn{margin-top:1.4rem}
+
+/* identify */
+.ident{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:start}
+.quiz{display:grid;gap:1.5rem}
+.q h3{font-size:1.05rem;font-weight:700;margin-bottom:.6rem}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem}
+.opt{background:var(--ground);border:1px solid var(--line);border-radius:2px;padding:.55rem .95rem;cursor:pointer;font-size:.95rem;transition:background .15s,border-color .15s}
+.opt:hover{border-color:var(--steel)}
+.opt[aria-pressed=true]{background:var(--bone);color:var(--ink);border-color:var(--bone);font-weight:600}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.2rem;align-items:center;padding:1.2rem;border:1px dashed var(--steel);border-radius:3px;min-height:130px}
+.result.found{border:1px solid var(--amber);background:var(--ground)}
+.result .sym{width:84px;height:84px;display:grid;place-items:center;background:var(--amber);color:#1a1307;font-family:var(--display);font-weight:900;font-size:2.6rem;border-radius:3px}
+.result .none{grid-column:1/-1;color:var(--steel)}
+.result h3{font-family:var(--display);font-weight:800;font-size:1.9rem;text-transform:uppercase;line-height:1}
+html[lang=ta] .result h3{font-family:var(--body);text-transform:none;font-size:1.5rem}
+.result p{color:#cdd1d2;margin-top:.35rem;font-size:.95rem}
+.result .acts{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem;align-items:center}
+.result .acts .btn{padding:.55rem 1rem;font-size:.9rem}
+.result .fine{font-size:.8rem;color:var(--steel);margin-top:.6rem}
+
+/* process */
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s}
+.steps li{position:relative;padding:0 1.6rem 0 0;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;background:var(--amber);color:#1a1307;font-family:var(--display);font-weight:900;font-size:1.5rem;border-radius:50%;position:relative;z-index:1}
+.steps li::after{content:"";position:absolute;left:44px;right:0;top:21px;height:2px;background:repeating-linear-gradient(90deg,var(--steel) 0 6px,transparent 6px 12px)}
+.steps li:last-child::after{display:none}
+.steps h3{font-size:1.15rem;margin:1.1rem 0 .4rem}
+.steps p{color:var(--steel);font-size:.97rem}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.about .logo{border-radius:3px;overflow:hidden;border:1px solid var(--line);background:#000}
+.about p.lede{margin-top:1.2rem}
+.pledges{margin:2rem 0 0;display:grid;gap:1.1rem}
+.pledges div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:1rem;padding-top:1rem;border-top:1px solid var(--line)}
+.pledges dt{font-weight:700}
+.pledges dd{margin:0;color:var(--steel);font-size:.97rem}
+
+/* impact */
+.impact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.bars{display:grid;gap:1.4rem}
+.bar .top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.4rem}
+.bar .top b{font-weight:700}
+.bar .top span{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1}
+.track{height:18px;background:var(--plate-2);border-radius:2px;overflow:hidden;position:relative}
+.fill{height:100%;transform-origin:left;background:var(--c);width:var(--w)}
+.track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(18,17,15,.55) 9px 10px)}
+.note{color:var(--steel);font-size:.85rem;margin-top:1.4rem}
+
+/* who */
+.who{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,72px)}
+.who li{display:grid;grid-template-columns:minmax(0,1fr);gap:.2rem;padding:1.3rem 0;border-top:1px solid var(--line)}
+.who h3{font-family:var(--display);font-weight:800;font-size:1.7rem;text-transform:uppercase;line-height:1.05}
+html[lang=ta] .who h3{font-family:var(--body);text-transform:none;font-size:1.25rem}
+.who p{color:var(--steel);font-size:.97rem}
+
+/* faq */
+.faq{max-width:860px}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:1.15rem 2.4rem 1.15rem 0;font-weight:700;font-size:1.08rem;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:.3rem;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:1.5rem;color:var(--amber);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.faq details p{color:var(--steel);padding:0 2.4rem 1.3rem 0;max-width:64ch}
+
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:start}
+.info p{color:var(--steel);margin-top:1rem}
+.info dl{margin:1.8rem 0 0;display:grid;gap:1.1rem}
+.info dt{font-size:.85rem;color:var(--steel)}
+.info dd{margin:0;font-weight:600;font-size:1.05rem}
+.copyable{display:inline-flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.mini{background:none;border:1px solid var(--line);border-radius:2px;padding:.1rem .55rem;font-size:.8rem;cursor:pointer;color:var(--steel)}
+.mini:hover{color:var(--bone);border-color:var(--steel)}
+.form{background:var(--plate);border:1px solid var(--line);border-radius:3px;padding:clamp(20px,3vw,34px);display:grid;gap:1.2rem}
+.form fieldset{border:0;padding:0;margin:0;min-width:0}
+.form legend,.form label{display:block;font-size:.88rem;font-weight:600;margin-bottom:.4rem;padding:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.form input[type=text],.form input[type=tel],.form textarea{width:100%;background:var(--ground);border:1px solid var(--line);border-radius:2px;padding:.75rem .85rem;color:var(--bone)}
+.form textarea{min-height:96px;resize:vertical}
+.form input::placeholder,.form textarea::placeholder{color:#6f7578}
+.form input:focus-visible,.form textarea:focus-visible{outline:2px solid var(--amber);outline-offset:0;border-color:var(--amber)}
+.sumline{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.sumline .chips li{font-family:var(--mono);font-size:.82rem}
+.preview{background:var(--ground);border:1px dashed var(--line);border-radius:2px;padding:.9rem 1rem;font-family:var(--mono);font-size:.8rem;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#c9cfd1;max-height:220px;overflow:auto;margin:0}
+.send{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.err{color:#ff9a7a;font-size:.9rem;min-height:1.2em}
+.hint{color:var(--steel);font-size:.85rem}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding-block:36px calc(36px + 4px)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:1.2rem 3rem;justify-content:space-between;align-items:flex-start;color:var(--steel);font-size:.9rem}
+footer .brand img{width:64px}
+footer nav{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem}
+footer nav a{text-decoration:none}
+footer nav a:hover{color:var(--bone)}
+
+/* floating chat + toast */
+.fab{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:#25d366;color:#07290f;font-weight:700;border-radius:999px;padding:.75rem 1.1rem;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:.95rem}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--bone);color:var(--ink);padding:.65rem 1.1rem;border-radius:2px;font-weight:600;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:980px){
+  .links{display:none}
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .slip-wrap{margin-top:12px}
+  .sec-head,.take,.ident,.about,.impact,.contact{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:2rem}
+  .steps li:nth-child(2)::after{display:none}
+}
+@media (max-width:600px){
+  .brand small{display:none}
+  .brand b{font-size:1.3rem}
+  .brand img{width:42px}
+  .nav .wrap{gap:.6rem}
+  .nav .btn{display:none}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .steps li{padding-right:0}
+  .steps li::after{display:none}
+  .who,.two{grid-template-columns:minmax(0,1fr)}
+  .pledges div{grid-template-columns:minmax(0,1fr);gap:.2rem}
+  .result{grid-template-columns:minmax(0,1fr)}
+  .tile .nm{font-size:.74rem}
+  .slip{padding-inline:16px}
+  .stamp{font-size:1.4rem;top:326px;right:96px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Akshay and Co. home">
+      <img src="logo-emblem.webp" alt="" width="52" height="45">
+      <span><b>Akshay &amp; Co.</b><small data-t>Metal scrap trading</small></span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#metals" data-t>What we take</a>
+      <a href="#identify" data-t>Identify a metal</a>
+      <a href="#process" data-t>How it works</a>
+      <a href="#faq" data-t>Questions</a>
+      <a href="#contact" data-t>Contact</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button>
+    </div>
+    <a class="btn" href="#contact" data-t>Get a quote</a>
+  </div>
+</header>
+
+<main id="home">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1 class="display" data-t>Metal scrap, sorted and bought in Thoothukudi.</h1>
+      <p class="lede" data-t>Akshay &amp; Co. trades iron, steel, aluminium, copper, brass and mixed lots for households, workshops and industry. List what you have on the slip and send it in a minute.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#slip" id="fillSlip" data-t>Fill the slip</a>
+        <a class="btn ghost" href="#identify" data-t>Identify a metal</a>
+      </div>
+      <p class="where" data-t>Thoothukudi, Tamil Nadu</p>
+    </div>
+
+    <div class="slip-wrap" id="slip">
+      <div class="slip" role="region" aria-label="Scrap enquiry slip">
+        <div class="slip-head">
+          <div>
+            <h2 data-t>Scrap enquiry slip</h2>
+            <p>Akshay &amp; Co. · Thoothukudi</p>
+          </div>
+          <div class="slip-no"><b id="slipNo">AC-0000-000</b><span id="slipDate"></span></div>
+        </div>
+        <div class="stamp" id="stamp" data-t>Sample</div>
+        <div class="slip-cols" aria-hidden="true"><span data-t>Material</span><span data-t>Weight (kg)</span><span></span></div>
+        <ul class="slip-lines" id="lines"></ul>
+        <div class="slip-tools">
+          <button type="button" class="link-btn" id="addRow" data-t>+ Add material</button>
+          <button type="button" class="link-btn" id="clearSlip" data-t>Clear slip</button>
+        </div>
+        <p class="sample-note" id="sampleNote" data-t>Example lines. Edit them to match your lot.</p>
+        <div class="slip-total">
+          <div><small data-t>Net weight</small><strong id="total">0 kg</strong></div>
+          <span class="lot" id="lot"></span>
+        </div>
+        <a class="btn" href="#contact" id="sendSlip" data-t>Send this slip</a>
+        <div class="barcode" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band raised" id="metals">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display" data-t>What we take</h2>
+      <p class="lede" data-t>Pick a metal to see what we accept, how to prepare it and a quick test you can do at home.</p>
+    </div>
+    <div class="take">
+      <div class="tiles" role="tablist" aria-label="Metals" id="tiles"></div>
+      <div class="detail" id="detail" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="identify">
+  <div class="wrap ident">
+    <div>
+      <h2 class="display" data-t>Not sure what metal it is?</h2>
+      <p class="lede" style="margin-top:1.1rem" data-t>Answer three quick questions with a magnet and your eyes. You get a likely match and can add it straight to your slip.</p>
+    </div>
+    <div class="quiz">
+      <div class="q">
+        <h3 data-t>Does a magnet stick?</h3>
+        <div class="opts" data-q="mag">
+          <button type="button" class="opt" data-v="yes" aria-pressed="false" data-t>Yes, firmly</button>
+          <button type="button" class="opt" data-v="no" aria-pressed="false" data-t>Weakly or not at all</button>
+        </div>
+      </div>
+      <div class="q">
+        <h3 data-t>What colour is a freshly scratched or cut spot?</h3>
+        <div class="opts" data-q="col">
+          <button type="button" class="opt" data-v="red" aria-pressed="false" data-t>Reddish-orange</button>
+          <button type="button" class="opt" data-v="yellow" aria-pressed="false" data-t>Yellow-gold</button>
+          <button type="button" class="opt" data-v="silver" aria-pressed="false" data-t>Shiny silver-grey</button>
+          <button type="button" class="opt" data-v="dull" aria-pressed="false" data-t>Dull dark grey, soft</button>
+        </div>
+      </div>
+      <div class="q">
+        <h3 data-t>How does it feel for its size?</h3>
+        <div class="opts" data-q="wt">
+          <button type="button" class="opt" data-v="light" aria-pressed="false" data-t>Light</button>
+          <button type="button" class="opt" data-v="heavy" aria-pressed="false" data-t>Heavy</button>
+        </div>
+      </div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band raised" id="process">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display" data-t>How a sale works</h2>
+      <p class="lede" data-t>From the first message to payment, in four steps.</p>
+    </div>
+    <ol class="steps">
+      <li><h3 data-t>Send your slip</h3><p data-t>List the metals and rough weights, and tell us where the material is.</p></li>
+      <li><h3 data-t>We review</h3><p data-t>We check the material, grade and quantity, and reply with the next step.</p></li>
+      <li><h3 data-t>Weigh and agree</h3><p data-t>Each metal is weighed separately and the rate is agreed with you.</p></li>
+      <li><h3 data-t>Settle and recycle</h3><p data-t>Payment is settled as agreed and the metal goes back into the recycling chain.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap about">
+    <div class="logo"><img src="logo-full.webp" alt="Akshay and Co. metal scrap trading logo" width="960" height="640" loading="lazy"></div>
+    <div>
+      <h2 class="display" data-t>About Akshay &amp; Co.</h2>
+      <p class="lede" data-t>Based in Thoothukudi, Akshay &amp; Co. is focused on metal scrap trading for individual customers and business buyers. We aim to keep enquiries clear, communication straightforward and every trade relationship dependable.</p>
+      <dl class="pledges">
+        <div><dt data-t>Clear enquiries</dt><dd data-t>Tell us the metal, the weight and the place. That is all we need to start.</dd></div>
+        <div><dt data-t>Straightforward communication</dt><dd data-t>You get a reply with the next step, in Tamil or English.</dd></div>
+        <div><dt data-t>Dependable relationships</dt><dd data-t>Individual sellers and business buyers get the same attention.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band raised" id="impact">
+  <div class="wrap impact">
+    <div>
+      <h2 class="display" data-t>Why scrap is worth sorting</h2>
+      <p class="lede" style="margin-top:1.1rem" data-t>Recycled metal needs far less energy than metal made from ore. Sorted, clean scrap keeps that saving intact and is easier to price.</p>
+      <p class="note" data-t>Energy saved compared with making new metal from ore. Typical industry estimates; figures vary by process and source.</p>
+    </div>
+    <div class="bars">
+      <div class="bar"><div class="top"><b data-t>Aluminium</b><span>up to 95%</span></div><div class="track"><div class="fill" style="--w:95%;--c:#c9d1d4"></div></div></div>
+      <div class="bar"><div class="top"><b data-t>Copper</b><span>about 85%</span></div><div class="track"><div class="fill" style="--w:85%;--c:var(--copper)"></div></div></div>
+      <div class="bar"><div class="top"><b data-t>Steel</b><span>60% or more</span></div><div class="track"><div class="fill" style="--w:60%;--c:var(--amber)"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="who">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display" data-t>Who sells to us</h2>
+      <p class="lede" data-t>One kilo from a home or a full load from a yard. Both are welcome to send a slip.</p>
+    </div>
+    <ul class="who">
+      <li><h3 data-t>Households and shops</h3><p data-t>Old utensils, wiring, fittings and appliances.</p></li>
+      <li><h3 data-t>Workshops and fabricators</h3><p data-t>Offcuts, turnings, cut ends and rejects.</p></li>
+      <li><h3 data-t>Construction and demolition</h3><p data-t>Beams, rebar, pipes, frames and cable.</p></li>
+      <li><h3 data-t>Factories and plants</h3><p data-t>Machinery, tanks, motors and process scrap.</p></li>
+      <li><h3 data-t>Port and shipping yards</h3><p data-t>Heavy plate, fittings and dismantled equipment.</p></li>
+      <li><h3 data-t>Dealers and traders</h3><p data-t>Sorted and mixed lots for onward trade.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band raised" id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display" data-t>Questions we hear often</h2>
+      <p></p>
+    </div>
+    <div class="faq">
+      <details open><summary data-t>What can I sell?</summary><p data-t>Iron, steel, stainless steel, aluminium, copper, brass and other metals, in small or bulk quantities. If you are unsure, send a photo or use the identifier above.</p></details>
+      <details><summary data-t>How is the price decided?</summary><p data-t>Scrap rates move with the market and depend on the metal, grade, cleanliness and quantity. Send your slip and we will confirm a rate with you.</p></details>
+      <details><summary data-t>Do I need to sort the metals first?</summary><p data-t>Sorted metal is easier to weigh and price, so keep copper, brass, aluminium, stainless and iron apart where you can. Mixed lots are welcome too.</p></details>
+      <details><summary data-t>Can I buy metal from you?</summary><p data-t>Yes. Choose Buy metal in the enquiry form and tell us the material and quantity you need.</p></details>
+      <details><summary data-t>Do you handle large industrial lots?</summary><p data-t>Yes. Choose Bulk or industrial in the form and share the material, estimated weight and location.</p></details>
+      <details><summary data-t>Where are you based?</summary><p data-t>We are in Thoothukudi, Tamil Nadu. Tell us where your material is and we will explain how it can be arranged.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap contact">
+    <div class="info">
+      <h2 class="display" data-t>Send your enquiry</h2>
+      <p data-t>Your slip is attached below. Add your name, phone number and location, then send it.</p>
+      <dl>
+        <div><dt data-t>Business</dt><dd data-t>Metal scrap trading and recycling</dd></div>
+        <div><dt data-t>Location</dt><dd data-t>Thoothukudi, Tamil Nadu, India</dd></div>
+        <div id="phoneRow" hidden><dt data-t>Phone</dt><dd class="copyable"><span id="phoneText"></span><button type="button" class="mini" data-copy="phone" data-t>Copy</button></dd></div>
+        <div id="emailRow" hidden><dt data-t>Email</dt><dd class="copyable"><span id="emailText"></span><button type="button" class="mini" data-copy="email" data-t>Copy</button></dd></div>
+      </dl>
+    </div>
+
+    <form class="form" id="enquiry" novalidate>
+      <fieldset>
+        <legend data-t>I want to</legend>
+        <div class="opts" id="intent">
+          <button type="button" class="opt" data-v="Sell scrap" aria-pressed="true" data-t>Sell scrap</button>
+          <button type="button" class="opt" data-v="Buy metal" aria-pressed="false" data-t>Buy metal</button>
+          <button type="button" class="opt" data-v="Bulk or industrial enquiry" aria-pressed="false" data-t>Bulk or industrial</button>
+        </div>
+      </fieldset>
+      <div class="two">
+        <div><label for="fName" data-t>Your name</label><input id="fName" type="text" autocomplete="name" data-tph placeholder="Full name"></div>
+        <div><label for="fPhone" data-t>Phone number</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" data-tph placeholder="Your mobile number"></div>
+      </div>
+      <div><label for="fLoc" data-t>Where is the material?</label><input id="fLoc" type="text" data-tph placeholder="Town or area"></div>
+      <div>
+        <label data-t>Your slip</label>
+        <div class="sumline"><ul class="chips" id="sumChips"></ul><a href="#slip" class="link-btn" style="color:var(--amber)" data-t>Edit slip</a></div>
+      </div>
+      <div><label for="fNotes" data-t>Notes</label><textarea id="fNotes" data-tph placeholder="Grade, condition, photos available, pickup needs"></textarea></div>
+      <div>
+        <label data-t>Message preview</label>
+        <pre class="preview" id="preview" tabindex="0"></pre>
+      </div>
+      <div class="send">
+        <a class="btn" id="waBtn" href="#contact" target="_blank" rel="noopener" hidden data-t>Send on WhatsApp</a>
+        <button type="button" class="btn" id="copyBtn" data-t>Copy enquiry</button>
+        <a class="btn ghost" id="mailBtn" href="#contact" hidden data-t>Email draft</a>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <p class="hint" data-t>Your details are only used to reply to this enquiry.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Akshay and Co. home"><img src="logo-emblem.webp" alt="" width="64" height="55"><span><b>Akshay &amp; Co.</b><small data-t>Metal scrap trading and recycling</small></span></a>
+    <nav aria-label="Footer">
+      <a href="#metals" data-t>What we take</a><a href="#identify" data-t>Identify a metal</a><a href="#process" data-t>How it works</a><a href="#faq" data-t>Questions</a><a href="#contact" data-t>Contact</a>
+    </nav>
+    <span>© <span id="year"></span> Akshay &amp; Co. <span data-t>Thoothukudi, Tamil Nadu</span></span>
+  </div>
+</footer>
+
+<a class="fab" id="fab" href="#contact" target="_blank" rel="noopener" hidden data-t>Chat on WhatsApp</a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Akshay & Co.","description":"Metal scrap trading and recycling in Thoothukudi, Tamil Nadu.","address":{"@type":"PostalAddress","addressLocality":"Thoothukudi","addressRegion":"Tamil Nadu","addressCountry":"IN"}}</script>
+<script>
+/* ===== Owner settings: fill these in to switch on WhatsApp and email buttons =====
+   phone: digits only with country code, for example "919876543210"
+   email: your business email address */
+const CONFIG = { phone: "", email: "" };
+
+/* ===== Tamil translations. Keys are the English text used on the page. ===== */
+const TA = {
+"Metal scrap trading":"உலோகக் கழிவு வர்த்தகம்","What we take":"நாங்கள் வாங்குபவை","Identify a metal":"உலோகத்தைக் கண்டறிய","How it works":"செயல்முறை","Questions":"கேள்விகள்","Contact":"தொடர்பு","Get a quote":"விலை கேளுங்கள்",
+"Metal scrap, sorted and bought in Thoothukudi.":"தூத்துக்குடியில் உலோகக் கழிவுகளை வகைப்படுத்தி வாங்குகிறோம்.",
+"Akshay & Co. trades iron, steel, aluminium, copper, brass and mixed lots for households, workshops and industry. List what you have on the slip and send it in a minute.":"அக்ஷய் & கோ. இரும்பு, எஃகு, அலுமினியம், தாமிரம், பித்தளை மற்றும் கலப்பு உலோகக் கழிவுகளை வீடுகள், பட்டறைகள், தொழிற்சாலைகளிடமிருந்து வாங்குகிறது. உங்களிடம் உள்ளதை சீட்டில் பட்டியலிட்டு ஒரு நிமிடத்தில் அனுப்புங்கள்.",
+"Fill the slip":"சீட்டை நிரப்புங்கள்","Thoothukudi, Tamil Nadu":"தூத்துக்குடி, தமிழ்நாடு",
+"Scrap enquiry slip":"கழிவு உலோக விசாரணைச் சீட்டு","Material":"பொருள்","Weight (kg)":"எடை (கிலோ)","+ Add material":"+ பொருள் சேர்","Clear slip":"சீட்டை அழி","Example lines. Edit them to match your lot.":"மாதிரி வரிகள். உங்கள் பொருளுக்கு ஏற்ப மாற்றுங்கள்.","Net weight":"மொத்த எடை","Send this slip":"இந்த சீட்டை அனுப்பு","Sample":"மாதிரி",
+"Small lot":"சிறிய அளவு","Trade lot":"வணிக அளவு","Bulk lot":"மொத்த அளவு","Empty slip":"காலி சீட்டு","Remove":"நீக்கு",
+"Pick a metal to see what we accept, how to prepare it and a quick test you can do at home.":"உலோகத்தைத் தேர்ந்தெடுத்து, எதை ஏற்கிறோம், எப்படித் தயாரிப்பது, வீட்டில் செய்யக்கூடிய விரைவு சோதனை என்ன என்பதைப் பாருங்கள்.",
+"Accepted items":"ஏற்கும் பொருட்கள்","Before you send":"அனுப்பும் முன்","Quick test":"விரைவு சோதனை","Add to slip":"சீட்டில் சேர்",
+"Not sure what metal it is?":"இது எந்த உலோகம் என்று தெரியவில்லையா?",
+"Answer three quick questions with a magnet and your eyes. You get a likely match and can add it straight to your slip.":"ஒரு காந்தத்தையும் உங்கள் கண்களையும் வைத்து மூன்று எளிய கேள்விகளுக்குப் பதில் சொல்லுங்கள். வாய்ப்புள்ள உலோகத்தை நேரடியாக சீட்டில் சேர்க்கலாம்.",
+"Does a magnet stick?":"காந்தம் ஒட்டுகிறதா?","Yes, firmly":"ஆம், உறுதியாக","Weakly or not at all":"லேசாக அல்லது இல்லை",
+"What colour is a freshly scratched or cut spot?":"புதிதாகக் கீறிய அல்லது வெட்டிய இடத்தின் நிறம் என்ன?","Reddish-orange":"சிவப்பு-ஆரஞ்சு","Yellow-gold":"மஞ்சள்-தங்க நிறம்","Shiny silver-grey":"மின்னும் வெள்ளி-சாம்பல்","Dull dark grey, soft":"மங்கிய அடர் சாம்பல், மென்மை",
+"How does it feel for its size?":"அதன் அளவுக்கு எடை எப்படி?","Light":"லேசானது","Heavy":"கனமானது",
+"Answer all three questions to see a likely match.":"வாய்ப்புள்ள உலோகத்தைப் பார்க்க மூன்று கேள்விகளுக்கும் பதிலளியுங்கள்.","Likely match":"வாய்ப்புள்ள உலோகம்","Indicative only. We confirm the metal when we inspect it.":"இது தோராயமானது மட்டுமே. பரிசோதனையில் உலோகத்தை உறுதி செய்வோம்.","Start again":"மீண்டும் தொடங்கு",
+"Sticks to a magnet and shows a grey cut face. Most likely iron or mild steel, or cast iron if it is brittle and heavy.":"காந்தத்தில் ஒட்டுகிறது; வெட்டிய இடம் சாம்பல் நிறம். பெரும்பாலும் இரும்பு அல்லது மைல்ட் ஸ்டீல்; உடையக்கூடியதாகவும் கனமாகவும் இருந்தால் வார்ப்பிரும்பு.",
+"Magnetic but bright and rust-free. Most likely a 200-series stainless steel or plated steel.":"காந்தம் ஒட்டுகிறது, ஆனால் பளபளப்பாகவும் துருவின்றியும் உள்ளது. பெரும்பாலும் 200 தொடர் துருப்பிடிக்காத எஃகு அல்லது முலாம் பூசிய எஃகு.",
+"Not magnetic, silvery and heavy for its size. Most likely 304 or 316 stainless steel.":"காந்தம் ஒட்டவில்லை; வெள்ளி நிறம், அளவுக்குக் கனம். பெரும்பாலும் 304 அல்லது 316 துருப்பிடிக்காத எஃகு.",
+"Not magnetic, silvery and light. Most likely aluminium.":"காந்தம் ஒட்டவில்லை; வெள்ளி நிறம், லேசானது. பெரும்பாலும் அலுமினியம்.",
+"Not magnetic with a reddish-orange face. Most likely copper.":"காந்தம் ஒட்டவில்லை; சிவப்பு-ஆரஞ்சு நிறம். பெரும்பாலும் தாமிரம்.",
+"Not magnetic with a yellow-gold face. Most likely brass.":"காந்தம் ஒட்டவில்லை; மஞ்சள்-தங்க நிறம். பெரும்பாலும் பித்தளை.",
+"Not magnetic, dull grey and soft. Could be lead, zinc or another alloy. Send us a photo.":"காந்தம் ஒட்டவில்லை; மங்கிய சாம்பல், மென்மை. ஈயம், துத்தநாகம் அல்லது வேறு கலவையாக இருக்கலாம். புகைப்படம் அனுப்புங்கள்.",
+"How a sale works":"விற்பனை எப்படி நடக்கும்","From the first message to payment, in four steps.":"முதல் செய்தியிலிருந்து பணம் செலுத்துவது வரை, நான்கு படிகளில்.",
+"Send your slip":"சீட்டை அனுப்புங்கள்","List the metals and rough weights, and tell us where the material is.":"உலோகங்கள், தோராய எடை, பொருள் உள்ள இடம் ஆகியவற்றைத் தெரிவியுங்கள்.",
+"We review":"நாங்கள் பரிசீலிப்போம்","We check the material, grade and quantity, and reply with the next step.":"பொருள், தரம், அளவைப் பார்த்து அடுத்த நடவடிக்கையைத் தெரிவிப்போம்.",
+"Weigh and agree":"எடையிட்டு ஒப்புக்கொள்வோம்","Each metal is weighed separately and the rate is agreed with you.":"ஒவ்வொரு உலோகமும் தனித்தனியாக எடையிடப்பட்டு, விலை உங்களுடன் முடிவு செய்யப்படும்.",
+"Settle and recycle":"தீர்வு செய்து மறுசுழற்சி","Payment is settled as agreed and the metal goes back into the recycling chain.":"ஒப்புக்கொண்டபடி பணம் செலுத்தப்படும்; உலோகம் மறுசுழற்சிக்குச் செல்லும்.",
+"About Akshay & Co.":"அக்ஷய் & கோ. பற்றி",
+"Based in Thoothukudi, Akshay & Co. is focused on metal scrap trading for individual customers and business buyers. We aim to keep enquiries clear, communication straightforward and every trade relationship dependable.":"அக்ஷய் & கோ. தூத்துக்குடியை மையமாகக் கொண்டு, தனிநபர்கள் மற்றும் வணிக வாங்குபவர்களுக்கான உலோகக் கழிவு வர்த்தகத்தில் ஈடுபட்டுள்ளது. விசாரணைகள் தெளிவாகவும், தொடர்பு எளிமையாகவும், ஒவ்வொரு வர்த்தக உறவும் நம்பகமாகவும் இருப்பதே எங்கள் நோக்கம்.",
+"Clear enquiries":"தெளிவான விசாரணைகள்","Tell us the metal, the weight and the place. That is all we need to start.":"உலோகம், எடை, இடம் ஆகியவற்றைச் சொல்லுங்கள். தொடங்க அது போதும்.",
+"Straightforward communication":"எளிய தொடர்பு","You get a reply with the next step, in Tamil or English.":"அடுத்த நடவடிக்கையுடன் பதில் வரும், தமிழிலோ ஆங்கிலத்திலோ.",
+"Dependable relationships":"நம்பகமான உறவுகள்","Individual sellers and business buyers get the same attention.":"தனிநபர் விற்பனையாளர்களுக்கும் வணிக வாங்குபவர்களுக்கும் சமமான கவனம்.",
+"Why scrap is worth sorting":"கழிவை வகைப்படுத்துவது ஏன் மதிப்புமிக்கது",
+"Recycled metal needs far less energy than metal made from ore. Sorted, clean scrap keeps that saving intact and is easier to price.":"தாதுவிலிருந்து தயாரிப்பதை விட மறுசுழற்சி உலோகத்துக்குக் குறைவான ஆற்றலே தேவை. வகைப்படுத்திய, சுத்தமான கழிவு அந்தச் சேமிப்பைக் காக்கும்; விலை நிர்ணயிக்கவும் எளிது.",
+"Energy saved compared with making new metal from ore. Typical industry estimates; figures vary by process and source.":"தாதுவிலிருந்து புதிய உலோகம் தயாரிப்பதோடு ஒப்பிடும்போது சேமிக்கப்படும் ஆற்றல். பொதுவான தொழில்துறை மதிப்பீடுகள்; செயல்முறை, ஆதாரத்தைப் பொறுத்து மாறும்.",
+"Aluminium":"அலுமினியம்","Copper":"தாமிரம்","Steel":"எஃகு",
+"Who sells to us":"எங்களுக்கு யார் விற்கிறார்கள்","One kilo from a home or a full load from a yard. Both are welcome to send a slip.":"வீட்டிலிருந்து ஒரு கிலோவாக இருந்தாலும், தளத்திலிருந்து முழு லோடாக இருந்தாலும், சீட்டு அனுப்பலாம்.",
+"Households and shops":"வீடுகள் மற்றும் கடைகள்","Old utensils, wiring, fittings and appliances.":"பழைய பாத்திரங்கள், வயரிங், பொருத்திகள், சாதனங்கள்.",
+"Workshops and fabricators":"பட்டறைகள் மற்றும் தயாரிப்பாளர்கள்","Offcuts, turnings, cut ends and rejects.":"வெட்டுத் துண்டுகள், திருப்பல் துகள்கள், நிராகரிக்கப்பட்டவை.",
+"Construction and demolition":"கட்டுமானம் மற்றும் இடிப்பு","Beams, rebar, pipes, frames and cable.":"பீம்கள், கம்பிகள், குழாய்கள், சட்டங்கள், கேபிள்.",
+"Factories and plants":"தொழிற்சாலைகள்","Machinery, tanks, motors and process scrap.":"இயந்திரங்கள், தொட்டிகள், மோட்டார்கள், உற்பத்திக் கழிவு.",
+"Port and shipping yards":"துறைமுகம் மற்றும் கப்பல் தளங்கள்","Heavy plate, fittings and dismantled equipment.":"கனமான தகடுகள், பொருத்திகள், பிரிக்கப்பட்ட உபகரணங்கள்.",
+"Dealers and traders":"வியாபாரிகள்","Sorted and mixed lots for onward trade.":"தொடர் வர்த்தகத்துக்கான வகைப்படுத்திய மற்றும் கலப்புத் தொகுதிகள்.",
+"Questions we hear often":"அடிக்கடி கேட்கப்படும் கேள்விகள்",
+"What can I sell?":"நான் என்ன விற்கலாம்?","Iron, steel, stainless steel, aluminium, copper, brass and other metals, in small or bulk quantities. If you are unsure, send a photo or use the identifier above.":"இரும்பு, எஃகு, துருப்பிடிக்காத எஃகு, அலுமினியம், தாமிரம், பித்தளை மற்றும் பிற உலோகங்களை சிறிய அல்லது மொத்த அளவில் விற்கலாம். உறுதியாகத் தெரியவில்லை என்றால் புகைப்படம் அனுப்புங்கள் அல்லது மேலே உள்ள கருவியைப் பயன்படுத்துங்கள்.",
+"How is the price decided?":"விலை எப்படி முடிவு செய்யப்படுகிறது?","Scrap rates move with the market and depend on the metal, grade, cleanliness and quantity. Send your slip and we will confirm a rate with you.":"கழிவு உலோக விலை சந்தையைப் பொறுத்து மாறும்; உலோகம், தரம், சுத்தம், அளவு ஆகியவற்றையும் சார்ந்தது. உங்கள் சீட்டை அனுப்புங்கள்; விலையை உறுதி செய்வோம்.",
+"Do I need to sort the metals first?":"உலோகங்களை முதலில் வகைப்படுத்த வேண்டுமா?","Sorted metal is easier to weigh and price, so keep copper, brass, aluminium, stainless and iron apart where you can. Mixed lots are welcome too.":"வகைப்படுத்திய உலோகம் எடையிடவும் விலை நிர்ணயிக்கவும் எளிது; முடிந்தவரை தாமிரம், பித்தளை, அலுமினியம், துருப்பிடிக்காத எஃகு, இரும்பைத் தனித்தனியாக வையுங்கள். கலப்புத் தொகுதிகளும் வரவேற்கப்படுகின்றன.",
+"Can I buy metal from you?":"உங்களிடமிருந்து உலோகம் வாங்கலாமா?","Yes. Choose Buy metal in the enquiry form and tell us the material and quantity you need.":"வாங்கலாம். விசாரணைப் படிவத்தில் உலோகம் வாங்க என்பதைத் தேர்ந்தெடுத்து, தேவையான பொருள், அளவைத் தெரிவியுங்கள்.",
+"Do you handle large industrial lots?":"பெரிய தொழிற்சாலை தொகுதிகளை கையாள்கிறீர்களா?","Yes. Choose Bulk or industrial in the form and share the material, estimated weight and location.":"ஆம். படிவத்தில் மொத்த அல்லது தொழிற்சாலை என்பதைத் தேர்ந்தெடுத்து, பொருள், தோராய எடை, இடத்தைத் தெரிவியுங்கள்.",
+"Where are you based?":"நீங்கள் எங்கு உள்ளீர்கள்?","We are in Thoothukudi, Tamil Nadu. Tell us where your material is and we will explain how it can be arranged.":"நாங்கள் தமிழ்நாட்டின் தூத்துக்குடியில் உள்ளோம். உங்கள் பொருள் எங்குள்ளது என்று சொல்லுங்கள்; எப்படி ஏற்பாடு செய்யலாம் என்று விளக்குவோம்.",
+"Send your enquiry":"விசாரணையை அனுப்புங்கள்","Your slip is attached below. Add your name, phone number and location, then send it.":"உங்கள் சீட்டு கீழே இணைக்கப்பட்டுள்ளது. பெயர், தொலைபேசி எண், இடத்தைச் சேர்த்து அனுப்புங்கள்.",
+"Business":"தொழில்","Metal scrap trading and recycling":"உலோகக் கழிவு வர்த்தகம் மற்றும் மறுசுழற்சி","Location":"இடம்","Thoothukudi, Tamil Nadu, India":"தூத்துக்குடி, தமிழ்நாடு, இந்தியா","Phone":"தொலைபேசி","Email":"மின்னஞ்சல்","Copy":"நகலெடு",
+"I want to":"நான் விரும்புவது","Sell scrap":"கழிவை விற்க","Buy metal":"உலோகம் வாங்க","Bulk or industrial":"மொத்த அல்லது தொழிற்சாலை",
+"Your name":"உங்கள் பெயர்","Phone number":"தொலைபேசி எண்","Where is the material?":"பொருள் எங்குள்ளது?","Your slip":"உங்கள் சீட்டு","Edit slip":"சீட்டை மாற்று","Notes":"குறிப்புகள்","Message preview":"செய்தி முன்னோட்டம்",
+"Send on WhatsApp":"வாட்ஸ்அப்பில் அனுப்பு","Copy enquiry":"விசாரணையை நகலெடு","Email draft":"மின்னஞ்சல் வரைவு","Chat on WhatsApp":"வாட்ஸ்அப்பில் பேசுங்கள்",
+"Your details are only used to reply to this enquiry.":"உங்கள் விவரங்கள் இந்த விசாரணைக்குப் பதிலளிக்க மட்டுமே பயன்படுத்தப்படும்.",
+"Metal scrap trading and recycling ":"உலோகக் கழிவு வர்த்தகம் மற்றும் மறுசுழற்சி",
+"Full name":"முழுப் பெயர்","Your mobile number":"உங்கள் கைபேசி எண்","Town or area":"ஊர் அல்லது பகுதி","Grade, condition, photos available, pickup needs":"தரம், நிலை, புகைப்படங்கள் உள்ளனவா, எடுத்துச் செல்லும் தேவைகள்",
+"Add your name and phone number to continue.":"தொடர உங்கள் பெயர் மற்றும் தொலைபேசி எண்ணைச் சேர்க்கவும்.","Copied. Paste it into WhatsApp, SMS or email.":"நகலெடுக்கப்பட்டது. வாட்ஸ்அப், SMS அல்லது மின்னஞ்சலில் ஒட்டுங்கள்.","Could not copy. Select the preview text and copy it.":"நகலெடுக்க முடியவில்லை. முன்னோட்டத்தைத் தேர்ந்தெடுத்து நகலெடுங்கள்.",
+"Added to your slip":"சீட்டில் சேர்க்கப்பட்டது","Slip cleared":"சீட்டு அழிக்கப்பட்டது","Slip ready. Fill in your details and send.":"சீட்டு தயார். விவரங்களைச் சேர்த்து அனுப்புங்கள்."
+};
+
+/* ===== Metals ===== */
+const MATS = ["Iron / mild steel","Cast iron","Stainless steel","Aluminium","Copper","Brass","Other / mixed"];
+const MAT_TA = {"Iron / mild steel":"இரும்பு / மைல்ட் ஸ்டீல்","Cast iron":"வார்ப்பிரும்பு","Stainless steel":"துருப்பிடிக்காத எஃகு","Aluminium":"அலுமினியம்","Copper":"தாமிரம்","Brass":"பித்தளை","Other / mixed":"பிற / கலப்பு"};
+const METALS = [
+ {id:"iron",sym:"Fe",no:"26",mat:"Iron / mild steel",
+  en:{name:"Iron",blurb:"Heavy ferrous scrap, from structural steel to cast machinery.",takes:["MS plates and sheets","Beams, angles and channels","Cast iron and engine blocks","Pipes and empty drums","Turnings and borings","Rebar offcuts"],prep:["Separate cast iron from sheet and plate where you can.","Remove rubber, wood and other non-metal parts.","Drain oil and fuel from drums and engines."],test:"A magnet sticks firmly. The surface rusts orange-brown."},
+  ta:{name:"இரும்பு",blurb:"கட்டமைப்பு எஃகு முதல் வார்ப்பு இயந்திரங்கள் வரை கனமான இரும்புக் கழிவு.",takes:["மைல்ட் ஸ்டீல் தகடுகள்","பீம், ஆங்கிள், சேனல்","வார்ப்பிரும்பு, என்ஜின் பிளாக்","குழாய்கள், காலி டிரம்கள்","திருப்பல் துகள்கள்","கம்பித் துண்டுகள்"],prep:["முடிந்தால் வார்ப்பிரும்பைத் தகடுகளிலிருந்து பிரியுங்கள்.","ரப்பர், மரம் போன்றவற்றை அகற்றுங்கள்.","டிரம், என்ஜினில் உள்ள எண்ணெய், எரிபொருளை வடியுங்கள்."],test:"காந்தம் உறுதியாக ஒட்டும். மேற்பரப்பு ஆரஞ்சு-பழுப்பு நிறத்தில் துருப்பிடிக்கும்."}},
+ {id:"steel",sym:"SS",no:"Fe+Cr",mat:"Stainless steel",
+  en:{name:"Steel and stainless",blurb:"Stainless sinks, utensils and tanks, plus steel fabrication offcuts.",takes:["Stainless utensils and cookware","Sinks and kitchen equipment","Tanks and pipes","Sheet and fabrication offcuts","Steel wire and rods"],prep:["Keep stainless apart from mild steel.","Take off plastic handles and fittings.","Tell us the grade if you know it, such as 304 or 316."],test:"Most 304 and 316 is not magnetic or only weakly. 200-series can be slightly magnetic."},
+  ta:{name:"எஃகு & துருப்பிடிக்காத எஃகு",blurb:"துருப்பிடிக்காத சிங்க், பாத்திரங்கள், தொட்டிகள் மற்றும் எஃகுத் தயாரிப்பு துண்டுகள்.",takes:["துருப்பிடிக்காத பாத்திரங்கள்","சிங்க், சமையலறை உபகரணங்கள்","தொட்டிகள், குழாய்கள்","தகடு மற்றும் வெட்டுத் துண்டுகள்","எஃகு கம்பி, தண்டுகள்"],prep:["துருப்பிடிக்காத எஃகை சாதாரண எஃகிலிருந்து பிரியுங்கள்.","பிளாஸ்டிக் கைப்பிடிகளை அகற்றுங்கள்.","304, 316 போன்ற தரம் தெரிந்தால் குறிப்பிடுங்கள்."],test:"பெரும்பாலான 304, 316 தரங்கள் காந்தத்தில் ஒட்டாது அல்லது லேசாக ஒட்டும். 200 தொடர் சற்று ஒட்டலாம்."}},
+ {id:"aluminium",sym:"Al",no:"13",mat:"Aluminium",
+  en:{name:"Aluminium",blurb:"Light, silvery and easy to recycle, from utensils to window frames.",takes:["Utensils and cookware","Window and door extrusions","Sheets, foil and cans","Cast and engine parts","Aluminium cable"],prep:["Remove iron screws, rubber and glass.","Keep cast pieces apart from extrusions and sheet.","Rinse food and oil residue off utensils and cans."],test:"Very light for its size and not magnetic."},
+  ta:{name:"அலுமினியம்",blurb:"லேசான, வெள்ளி நிறமான, எளிதில் மறுசுழற்சி ஆகும் உலோகம்; பாத்திரம் முதல் ஜன்னல் சட்டம் வரை.",takes:["பாத்திரங்கள்","ஜன்னல், கதவுச் சட்டங்கள்","தகடுகள், ஃபாயில், கேன்கள்","வார்ப்பு மற்றும் என்ஜின் பாகங்கள்","அலுமினியம் கேபிள்"],prep:["இரும்புத் திருகுகள், ரப்பர், கண்ணாடியை அகற்றுங்கள்.","வார்ப்பு பாகங்களைச் சட்டங்கள், தகடுகளிலிருந்து பிரியுங்கள்.","பாத்திரம், கேன்களில் உணவு, எண்ணெய் எச்சத்தைக் கழுவுங்கள்."],test:"அளவுக்கு மிகவும் லேசானது; காந்தம் ஒட்டாது."}},
+ {id:"copper",sym:"Cu",no:"29",mat:"Copper",
+  en:{name:"Copper",blurb:"One of the most valuable common scrap metals. Clean, separated copper sells better.",takes:["Bright and insulated wire","Pipes and tubes","Motor and transformer windings","Radiators and sheet","Busbars and lugs"],prep:["Keep clean bright wire apart from painted or tinned copper.","Strip insulation if it is practical, and tell us if it is still on.","Remove steel fittings and solder blobs."],test:"Reddish-orange when scratched, heavy, not magnetic."},
+  ta:{name:"தாமிரம்",blurb:"பொதுவான கழிவு உலோகங்களில் அதிக மதிப்புள்ள ஒன்று. சுத்தமான, பிரித்த தாமிரத்துக்கு நல்ல விலை கிடைக்கும்.",takes:["வெற்று மற்றும் உறையிட்ட கம்பி","குழாய்கள்","மோட்டார், டிரான்ஸ்பார்மர் சுருள்கள்","ரேடியேட்டர், தகடு","பஸ்பார், லக்குகள்"],prep:["சுத்தமான வெற்றுக் கம்பியை வண்ணம் பூசிய அல்லது தகரம் பூசியவற்றிலிருந்து பிரியுங்கள்.","முடிந்தால் உறையை நீக்குங்கள்; இருந்தால் தெரிவியுங்கள்.","எஃகுப் பொருத்திகள், சாலிடர் கட்டிகளை அகற்றுங்கள்."],test:"கீறினால் சிவப்பு-ஆரஞ்சு, கனமானது, காந்தம் ஒட்டாது."}},
+ {id:"brass",sym:"CuZn",no:"29·30",mat:"Brass",
+  en:{name:"Brass",blurb:"A yellow copper-zinc alloy found in taps, valves and fittings.",takes:["Taps and valves","Plumbing and sanitary fittings","Locks and hardware","Utensils and decorative items","Turnings and offcuts"],prep:["Remove steel and iron parts.","Remove rubber seals and plastic.","Keep brass apart from copper."],test:"Yellow-gold, heavy, not magnetic, and it does not rust."},
+  ta:{name:"பித்தளை",blurb:"குழாய், வால்வு, பொருத்திகளில் காணப்படும் மஞ்சள் நிறச் செம்பு-துத்தநாகக் கலவை.",takes:["குழாய்கள், வால்வுகள்","பிளம்பிங், சானிடரி பொருத்திகள்","பூட்டுகள், வன்பொருள்","பாத்திரங்கள், அலங்காரப் பொருட்கள்","திருப்பல் துகள்கள், துண்டுகள்"],prep:["எஃகு, இரும்புப் பாகங்களை அகற்றுங்கள்.","ரப்பர் சீல், பிளாஸ்டிக்கை அகற்றுங்கள்.","பித்தளையைத் தாமிரத்திலிருந்து பிரியுங்கள்."],test:"மஞ்சள்-தங்க நிறம், கனமானது, காந்தம் ஒட்டாது, துருப்பிடிக்காது."}},
+ {id:"other",sym:"Mx",no:"Zn Pb Ni",mat:"Other / mixed",
+  en:{name:"Other metals",blurb:"Zinc, lead, nickel alloys and mixed lots. Send a photo and we will advise.",takes:["Zinc and die-cast parts","Lead sheet and pipe","Nickel alloys","Mixed non-ferrous lots","Mixed ferrous and non-ferrous lots"],prep:["Send a clear photo of the lot.","Note how much of each metal you think is in it.","Keep hazardous items such as batteries separate and tell us about them."],test:"Lead is soft, dull and very heavy. Zinc is bluish-grey and brittle."},
+  ta:{name:"பிற உலோகங்கள்",blurb:"துத்தநாகம், ஈயம், நிக்கல் கலவைகள் மற்றும் கலப்புத் தொகுதிகள். புகைப்படம் அனுப்புங்கள்; ஆலோசனை தருவோம்.",takes:["துத்தநாகம், டை-காஸ்ட் பாகங்கள்","ஈயத் தகடு, குழாய்","நிக்கல் கலவைகள்","கலப்பு இரும்பல்லாத உலோகத் தொகுதிகள்","கலப்பு இரும்பு, இரும்பல்லாத தொகுதிகள்"],prep:["தொகுதியின் தெளிவான புகைப்படம் அனுப்புங்கள்.","ஒவ்வொரு உலோகமும் எவ்வளவு இருக்கும் என்று குறிப்பிடுங்கள்.","பேட்டரி போன்ற ஆபத்தான பொருட்களைத் தனியாக வைத்து எங்களுக்குத் தெரிவியுங்கள்."],test:"ஈயம் மென்மையானது, மங்கலானது, மிகவும் கனமானது. துத்தநாகம் நீல-சாம்பல் நிறம், உடையக்கூடியது."}}
+];
+
+/* ===== helpers ===== */
+let LANG = "en";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const t = s => (LANG === "ta" && TA[s]) ? TA[s] : s;
+const matName = m => LANG === "ta" ? (MAT_TA[m] || m) : m;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let toastTimer;
+function toast(msg){const el=$("#toast");el.textContent=t(msg);el.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("on"),2400)}
+function fmtKg(n){return n>=1000 ? (n/1000).toLocaleString("en-IN",{maximumFractionDigits:2})+" t" : n.toLocaleString("en-IN",{maximumFractionDigits:1})+" kg"}
+
+/* ===== slip ===== */
+const now = new Date();
+const slipNo = "AC-" + String(now.getDate()).padStart(2,"0") + String(now.getMonth()+1).padStart(2,"0") + "-" + String(Math.floor(100+Math.random()*900));
+let uid = 0;
+let slip = { sample:true, items:[{id:++uid,mat:"Copper",kg:120},{id:++uid,mat:"Iron / mild steel",kg:850}] };
+
+function totalKg(){return slip.items.reduce((a,i)=>a+(Number(i.kg)>0?Number(i.kg):0),0)}
+function renderSlip(){
+  $("#slipNo").textContent = slipNo;
+  $("#slipDate").textContent = now.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+  const ul = $("#lines");
+  ul.innerHTML = slip.items.map(i => `<li class="row" data-id="${i.id}">
+    <select aria-label="${esc(t("Material"))}">${MATS.map(m=>`<option value="${esc(m)}"${m===i.mat?" selected":""}>${esc(matName(m))}</option>`).join("")}</select>
+    <input type="number" inputmode="decimal" min="0" step="any" placeholder="kg" aria-label="${esc(t("Weight (kg)"))}" value="${i.kg===""?"":i.kg}">
+    <button type="button" class="rm" aria-label="${esc(t("Remove"))}">×</button></li>`).join("");
+  $("#stamp").hidden = !slip.sample;
+  $("#sampleNote").hidden = !slip.sample;
+  updateTotals();
+}
+function updateTotals(){
+  const kg = totalKg();
+  $("#total").textContent = fmtKg(kg);
+  $("#lot").textContent = kg===0 ? t("Empty slip") : kg<100 ? t("Small lot") : kg<1000 ? t("Trade lot") : t("Bulk lot");
+  compose();
+}
+function touch(){ slip.sample = false; $("#stamp").hidden = true; $("#sampleNote").hidden = true; }
+function addMaterial(mat, kg){
+  if(slip.sample){ slip.items = []; slip.sample = false; }
+  slip.items.push({id:++uid,mat,kg:kg===undefined?"":kg});
+  renderSlip();
+  toast("Added to your slip");
+}
+$("#lines").addEventListener("input",e=>{
+  const row=e.target.closest(".row"); if(!row) return;
+  const it=slip.items.find(i=>i.id==row.dataset.id);
+  if(e.target.matches("input")) it.kg = e.target.value===""?"":Number(e.target.value);
+  touch(); updateTotals();
+});
+$("#lines").addEventListener("change",e=>{
+  const row=e.target.closest(".row"); if(!row||!e.target.matches("select")) return;
+  slip.items.find(i=>i.id==row.dataset.id).mat = e.target.value; touch(); updateTotals();
+});
+$("#lines").addEventListener("click",e=>{
+  if(!e.target.matches(".rm")) return;
+  const id=e.target.closest(".row").dataset.id;
+  slip.items=slip.items.filter(i=>i.id!=id); touch(); renderSlip();
+});
+$("#addRow").addEventListener("click",()=>{
+  if(slip.sample){ slip.sample=false; }
+  slip.items.push({id:++uid,mat:"Iron / mild steel",kg:""}); renderSlip();
+  const last=$$("#lines .row input").pop(); if(last) last.focus();
+});
+$("#clearSlip").addEventListener("click",()=>{slip.sample=false;slip.items=[{id:++uid,mat:"Iron / mild steel",kg:""}];renderSlip();toast("Slip cleared")});
+
+/* ===== what we take ===== */
+let curMetal = "copper";
+function renderMetals(){
+  $("#tiles").innerHTML = METALS.map(m=>`<button type="button" class="tile" role="tab" id="tab-${m.id}" aria-selected="${m.id===curMetal}" data-id="${m.id}">
+    <span class="no">${esc(m.no)}</span><span class="sym">${esc(m.sym)}</span><span class="nm">${esc(m[LANG].name)}</span></button>`).join("");
+  const m = METALS.find(x=>x.id===curMetal), d = m[LANG];
+  $("#detail").setAttribute("aria-labelledby","tab-"+m.id);
+  $("#detail").innerHTML = `<h3>${esc(d.name)}</h3><p class="blurb">${esc(d.blurb)}</p>
+    <h4>${esc(t("Accepted items"))}</h4><ul class="chips">${d.takes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <h4>${esc(t("Before you send"))}</h4><ul class="prep">${d.prep.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <div class="test"><b>${esc(t("Quick test"))}.</b> ${esc(d.test)}</div>
+    <button type="button" class="btn" id="addMetal">${esc(t("Add to slip"))}</button>`;
+}
+$("#tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;curMetal=b.dataset.id;renderMetals();$("#tab-"+curMetal).focus()});
+$("#tiles").addEventListener("keydown",e=>{
+  const i=METALS.findIndex(m=>m.id===curMetal);let n=null;
+  if(e.key==="ArrowRight"||e.key==="ArrowDown")n=(i+1)%METALS.length;
+  if(e.key==="ArrowLeft"||e.key==="ArrowUp")n=(i-1+METALS.length)%METALS.length;
+  if(n!==null){e.preventDefault();curMetal=METALS[n].id;renderMetals();$("#tab-"+curMetal).focus()}
+});
+$("#detail").addEventListener("click",e=>{if(e.target.id==="addMetal")addMaterial(METALS.find(m=>m.id===curMetal).mat)});
+
+/* ===== identify ===== */
+const ans = {};
+const R = {
+ iron:["iron","Sticks to a magnet and shows a grey cut face. Most likely iron or mild steel, or cast iron if it is brittle and heavy."],
+ stM:["steel","Magnetic but bright and rust-free. Most likely a 200-series stainless steel or plated steel."],
+ stN:["steel","Not magnetic, silvery and heavy for its size. Most likely 304 or 316 stainless steel."],
+ alu:["aluminium","Not magnetic, silvery and light. Most likely aluminium."],
+ cu:["copper","Not magnetic with a reddish-orange face. Most likely copper."],
+ br:["brass","Not magnetic with a yellow-gold face. Most likely brass."],
+ ot:["other","Not magnetic, dull grey and soft. Could be lead, zinc or another alloy. Send us a photo."]
+};
+function guess(a){
+  if(a.mag==="yes") return a.col==="silver" ? R.stM : R.iron;
+  if(a.col==="red") return R.cu;
+  if(a.col==="yellow") return R.br;
+  if(a.col==="silver") return a.wt==="light" ? R.alu : R.stN;
+  return R.ot;
+}
+function renderResult(){
+  const box=$("#result");
+  if(!(ans.mag&&ans.col&&ans.wt)){box.className="result";box.innerHTML=`<p class="none">${esc(t("Answer all three questions to see a likely match."))}</p>`;return}
+  const [id,why]=guess(ans), m=METALS.find(x=>x.id===id);
+  box.className="result found";
+  box.innerHTML=`<div class="sym" aria-hidden="true">${esc(m.sym)}</div><div><h3>${esc(t("Likely match"))}: ${esc(m[LANG].name)}</h3><p>${esc(t(why))}</p>
+    <div class="acts"><button type="button" class="btn" id="idAdd">${esc(t("Add to slip"))}</button><button type="button" class="link-btn" id="idReset" style="color:var(--steel)">${esc(t("Start again"))}</button></div>
+    <p class="fine">${esc(t("Indicative only. We confirm the metal when we inspect it."))}</p></div>`;
+  $("#idAdd").onclick=()=>addMaterial(m.mat);
+  $("#idReset").onclick=()=>{for(const k in ans)delete ans[k];$$("[data-q] .opt").forEach(b=>b.setAttribute("aria-pressed","false"));renderResult()};
+}
+$$("[data-q]").forEach(g=>g.addEventListener("click",e=>{
+  const b=e.target.closest(".opt");if(!b)return;
+  $$(".opt",g).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  ans[g.dataset.q]=b.dataset.v;renderResult();
+}));
+
+/* ===== contact ===== */
+let intent = "Sell scrap";
+$("#intent").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;intent=b.dataset.v;$$("#intent .opt").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));compose()});
+function lines(){
+  return slip.items.filter(i=>i.mat).map(i=>Number(i.kg)>0 ? `- ${i.mat}: ${Number(i.kg)} kg` : `- ${i.mat}: weight to be confirmed`);
+}
+function buildMessage(){
+  const v = id => $(id).value.trim();
+  const l = lines(), kg = totalKg();
+  const out = ["Hello Akshay & Co., I would like to enquire about metal scrap.", "", "Enquiry: " + intent];
+  if(l.length){ out.push("Slip " + slipNo + " (" + now.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}) + ")", ...l); if(kg>0) out.push("Total: " + fmtKg(kg)); }
+  out.push("");
+  out.push("Name: " + (v("#fName") || "-"));
+  out.push("Phone: " + (v("#fPhone") || "-"));
+  if(v("#fLoc")) out.push("Material location: " + v("#fLoc"));
+  if(v("#fNotes")) out.push("Notes: " + v("#fNotes"));
+  return out.join("\n");
+}
+function compose(){
+  const msg = buildMessage();
+  $("#preview").textContent = msg;
+  $("#sumChips").innerHTML = slip.items.length ? slip.items.map(i=>`<li>${esc(matName(i.mat))} ${Number(i.kg)>0?esc(String(Number(i.kg)))+" kg":"?"}</li>`).join("") : `<li>${esc(t("Empty slip"))}</li>`;
+  if(CONFIG.phone) $("#waBtn").href = "https://wa.me/" + CONFIG.phone.replace(/\D/g,"") + "?text=" + encodeURIComponent(msg);
+  if(CONFIG.email) $("#mailBtn").href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Scrap enquiry " + slipNo) + "&body=" + encodeURIComponent(msg);
+}
+function valid(){
+  const ok = $("#fName").value.trim() && $("#fPhone").value.trim();
+  $("#err").textContent = ok ? "" : t("Add your name and phone number to continue.");
+  if(!ok) (!$("#fName").value.trim() ? $("#fName") : $("#fPhone")).focus();
+  return !!ok;
+}
+["#fName","#fPhone","#fLoc","#fNotes"].forEach(s=>$(s).addEventListener("input",()=>{compose(); if($("#err").textContent) $("#err").textContent=""}));
+$("#enquiry").addEventListener("submit",e=>e.preventDefault());
+$("#waBtn").addEventListener("click",e=>{if(!valid())e.preventDefault()});
+$("#mailBtn").addEventListener("click",e=>{if(!valid())e.preventDefault()});
+async function copyText(text, okMsg){
+  try{ await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch(_){
+    try{ const r=document.createRange(); r.selectNodeContents($("#preview")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Could not copy. Select the preview text and copy it."); }catch(__){}
+  }
+}
+$("#copyBtn").addEventListener("click",()=>{ if(valid()) copyText(buildMessage(),"Copied. Paste it into WhatsApp, SMS or email.") });
+$$("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyText(b.dataset.copy==="phone"?CONFIG.phone:CONFIG.email,"Copied. Paste it into WhatsApp, SMS or email.")));
+$("#sendSlip").addEventListener("click",()=>setTimeout(()=>toast("Slip ready. Fill in your details and send."),500));
+$("#fillSlip").addEventListener("click",()=>{ if(matchMedia("(min-width:981px)").matches){ /* slip is already beside the headline */ const f=$("#lines select"); if(f) setTimeout(()=>f.focus({preventScroll:true}),50);} });
+
+/* owner settings -> UI */
+if(CONFIG.phone){ $("#waBtn").hidden=false; $("#phoneRow").hidden=false; $("#phoneText").textContent="+"+CONFIG.phone.replace(/\D/g,""); const f=$("#fab"); f.hidden=false; f.href="https://wa.me/"+CONFIG.phone.replace(/\D/g,"")+"?text="+encodeURIComponent("Hello Akshay & Co., I would like to enquire about metal scrap."); }
+if(CONFIG.email){ $("#mailBtn").hidden=false; $("#emailRow").hidden=false; $("#emailText").textContent=CONFIG.email; }
+
+/* ===== language ===== */
+function applyLang(l){
+  LANG = l; document.documentElement.lang = l;
+  $$("[data-t]").forEach(el=>{ if(!el.dataset.en) el.dataset.en = el.textContent.trim(); el.textContent = t(el.dataset.en); });
+  $$("[data-tph]").forEach(el=>{ if(!el.dataset.en) el.dataset.en = el.placeholder; el.placeholder = t(el.dataset.en); });
+  $$("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===l)));
+  renderSlip(); renderMetals(); renderResult();
+  try{ localStorage.setItem("akshay-lang", l); }catch(_){}
+}
+$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>applyLang(b.dataset.lang)));
+$("#year").textContent = now.getFullYear();
+let saved = "en"; try{ saved = localStorage.getItem("akshay-lang") || "en"; }catch(_){}
+applyLang(saved === "ta" ? "ta" : "en");
+</script>
+</body>
+</html>
